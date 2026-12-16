@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f4e79"><title>陽嵐海報價單</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:#f2f4f7;color:#222}
+header.app{background:#1f4e79;color:#fff;padding:12px 14px;font-size:18px;position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center}
+header.app span{flex:1}header.app button{background:#fff;color:#1f4e79;border:0;border-radius:6px;padding:6px 10px;font-size:14px}
+main{padding:12px;max-width:760px;margin:auto}section{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+h3{margin:0 0 8px;font-size:16px;color:#1f4e79}label{display:block;font-size:12px;color:#555;margin:6px 0 2px}
+input,select,textarea{width:100%;padding:9px;border:1px solid #bbb;border-radius:6px;font-size:16px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.item{border:1px solid #cfd8e3;border-radius:8px;padding:8px;margin-bottom:8px;background:#fafcff}
+.item .top{display:flex;justify-content:space-between;font-size:13px;color:#1f4e79;margin-bottom:4px}
+.btn{background:#1f4e79;color:#fff;border:0;border-radius:8px;padding:11px 14px;font-size:16px;margin:4px 4px 4px 0}
+.btn.s{background:#e8eef5;color:#1f4e79}.btn.d{background:#b3261e}.tot{font-size:15px;line-height:1.8;text-align:right}
+.hist{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:8px 0}
+#pv{display:none;position:fixed;inset:0;background:#555;z-index:20;overflow:auto;padding:8px}
+#pvbar{position:sticky;top:0;display:flex;gap:6px;flex-wrap:wrap;background:#333;padding:8px;z-index:2;margin:-8px -8px 8px}
+#pvbar button{padding:9px 12px;border:0;border-radius:6px;font-size:15px}
+#pvwrap{width:794px;transform-origin:top left;margin:0}
+.hide{display:none}
+</style>
+<style id="qcss">
+.q{width:794px;background:#fff;color:#000;padding:22px 26px;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:12px;position:relative;line-height:1.35}
+.q .hd{display:flex;align-items:center;justify-content:space-between;border:1px solid #000;border-bottom:0;padding:6px 8px}
+.q .co{font-size:10.5px;white-space:pre-line;width:230px}.q .tt{text-align:center;font-size:20px;font-weight:700;letter-spacing:3px;white-space:pre-line}
+.q .tt small{display:block;font-size:11px;font-weight:400;letter-spacing:0}.q .lg{width:180px;text-align:right}.q .lg img{width:170px}
+.q table{border-collapse:collapse;width:100%}.q td,.q th{border:1px solid #000;padding:2px 4px;font-size:12px}
+.q th{background:#e9eef5;font-weight:600}.q .r{text-align:right}.q .c{text-align:center}
+.q .info td{border-top:0}.q .cl{border:1px solid #000;border-top:0;padding:6px 8px;font-size:11px;white-space:pre-line;line-height:1.5}
+.q .stp{position:absolute;right:50px;bottom:34px;width:120px;opacity:.95}
+.q .sg{height:70px;vertical-align:top;font-size:10px}
+</style></head><body>
+<header class="app"><span>陽嵐海報價單</span><button onclick="showList()">歷史</button><button onclick="newQ()">新增</button></header>
+<main id="main">
+<section id="list" class="hide"><h3>歷史報價單</h3><div id="hl"></div></section>
+<div id="form">
+<section><h3>客戶與案件</h3>
+<label>工程案名</label><input id="工程案名">
+<div class="row"><div><label>客戶名稱</label><input id="客戶名稱"></div><div><label>公司電話</label><input id="公司電話" inputmode="tel"></div></div>
+<div class="row"><div><label>地址</label><input id="地址"></div><div><label>統一編號</label><input id="統一編號" inputmode="numeric"></div></div>
+<label>工地地址</label><input id="工地地址">
+<div class="row"><div><label>經手人</label><input id="經手人"></div><div><label>報價日期</label><input id="報價日期" type="date"></div></div>
+</section>
+<section><h3>工項 <small id="cnt"></small></h3><div id="items"></div>
+<button class="btn s" onclick="addItem()">＋ 新增工項</button></section>
+<section><h3>設定</h3>
+<label>說明條文版本</label><select id="說明版本"></select>
+<label>備註（顯示在條文最後，選填）</label><textarea id="附註" rows="2"></textarea>
+<label><input type="checkbox" id="含稅" checked style="width:auto"> 加計營業稅 5%</label>
+<label><input type="checkbox" id="蓋章" checked style="width:auto"> 蓋公司印章</label>
+</section>
+<section><div class="tot" id="tot"></div>
+<button class="btn" onclick="preview()">預覽 / 輸出</button><button class="btn s" onclick="save(true)">存檔</button></section>
+</div></main>
+<div id="pv"><div id="pvbar"><button onclick="closePv()">← 返回</button><button onclick="save(true)">存檔</button><button onclick="window.print()">PDF / 列印</button><button onclick="exportPng()">存圖片 / 分享</button></div><div id="pvwrap"></div></div>
+<script>
+let LOGO='',STAMP='';
+function toData(u){return new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);r(c.toDataURL('image/png'))};i.onerror=()=>r('');i.src=u})}
+toData('logo.png').then(d=>LOGO=d);toData('stamp.png').then(d=>STAMP=d);
+const CL={"付款": "2、 付款方式 ：\n(一).簽訂合約後，依合約款支付50%訂金 (100%現金)\n(二).大料進場，依合約總款支付40%現金 (100%現金)\n(三).全數完成並驗收完成，即支付剩餘尾款10%(100%現金)\n領款時，同時開立等額發票憑證及保固書\n公司會計三次催收後 無合理事項 完工9日後 直接轉催收部門寄發存證信函\n\n", "條文": {"隔熱": {"說明": "樣張:隔熱工程(含水電/木工/地板/油漆/運費/保護)", "備註列": "※ 若現場有報價單未有的內容項目或超出合約數，則須進行追加報價單之動作。\n※ 請確認以上報價內容是否無誤，若確認要出貨時，請蓋公司章與簽名回傳。", "第1條": "以上單價未稅，含安裝。", "第5條起": ["報價有效期 : 本報價單有效期為30天，逾期價格另議; 不便之處敬請見諒。", "施工時無法與其他工程一併同時進行。", "施工當日現場無法施工需支付3000元退場費。", "現場施工不含淨空，若需淨空費用另計。", "以上價格內含運輸費用(以一樓或車輛可達之地下室為限,不搬至其他樓層)，不含清潔費(垃圾清理至客戶指定地點，集中丟棄)。", "如同意本報價單內容，且於訂購單確認處簽名回傳，此報價單即視為訂購合約書。", "本交易為附條件買賣，依動產交易法第三章規定，定貨款未付清款或票據未兌現償付之前，貨品之所有權仍屬乙方所有，\n          買受人無異議同意本公司無須經法律程序，隨時取回貨品。"]}, "系統櫃": {"說明": "樣張:全室系統櫃(範本);已移除廚具專用條文", "備註列": "※ 若現場有報價單未有的內容項目或超出合約數，則須進行追加報價單之動作。\n※ 請確認以上報價內容是否無誤，若確認要出貨時，請蓋公司章與簽名回傳。", "第1條": "以上單價未稅，含安裝。", "第5條起": ["報價有效期 : 本報價單有效期為30天，逾期價格另議; 不便之處敬請見諒。", "安裝施工完成如有移裝,工資另計，單套安裝每套外加工資3000元。", "以上價格內含運輸費用(以一樓或車輛可達之地下室為限,不搬至其他樓層)，不含清潔費(垃圾清理至客戶指定地點，集中丟棄)。", "現場丈量後須出施工圖由工地確認後方可製作，安裝時間為工地施工日起45天內完成。", "報價單與圖面不符時，以報價單為準(圖面樣式僅供參考)，如有變更產品而產生之費用，需額外再加追。", "如所訂購之產品已停產,本公司有權利更換同等值(同等級)之產品替代。", "所附產品圖為交易的概樣參考，實際交貨以簽約內容記載為依據。", "如同意本報價單內容，且於訂購單確認處簽名回傳，此報價單即視為訂購合約書。", "本交易為附條件買賣，依動產交易法第三章規定，定貨款未付清款或票據未兌現償付之前，貨品之所有權仍屬乙方所有，\n          買受人無異議同意本公司無須經法律程序，隨時取回貨品。"]}}};
+const KEY='yl_quotes_v1';
+let cur=null;
+const $=id=>document.getElementById(id);
+const fm=n=>'$ '+Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function blank(){return{id:Date.now()+'',客戶名稱:'',公司電話:'',工程案名:'',地址:'',統一編號:'',工地地址:'',經手人:'',報價日期:new Date().toISOString().slice(0,10),說明版本:'隔熱',附註:'',含稅:true,蓋章:true,項目:[{工種:'',品名:'',規格:'',數量:'',單位:'',單價:'',金額:'',備註:''}]}}
+const F=['客戶名稱','公司電話','工程案名','地址','統一編號','工地地址','經手人','報價日期'];
+function load(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
+function store(a){localStorage.setItem(KEY,JSON.stringify(a))}
+function render(){F.forEach(k=>$(k).value=cur[k]||'');$('說明版本').value=cur.說明版本;$('附註').value=cur.附註||'';$('含稅').checked=cur.含稅;$('蓋章').checked=cur.蓋章;renderItems();totals()}
+function renderItems(){
+ $('items').innerHTML=cur.項目.map((it,i)=>`<div class="item"><div class="top"><b>項次 ${i+1}</b><a href="#" onclick="delItem(${i});return false" style="color:#b3261e">刪除</a></div>
+ <div class="row"><div><label>工種</label><input value="${esc(it.工種)}" oninput="up(${i},'工種',this.value)" placeholder="隔熱/水電/木工"></div><div><label>品名</label><input value="${esc(it.品名)}" oninput="up(${i},'品名',this.value)"></div></div>
+ <label>規格</label><input value="${esc(it.規格)}" oninput="up(${i},'規格',this.value)">
+ <div class="row3"><div><label>數量</label><input inputmode="decimal" value="${esc(it.數量)}" oninput="up(${i},'數量',this.value)"></div><div><label>單位</label><input value="${esc(it.單位)}" oninput="up(${i},'單位',this.value)" placeholder="坪/式/個"></div><div><label>單價</label><input inputmode="decimal" value="${esc(it.單價)}" oninput="up(${i},'單價',this.value)" placeholder="空白=待報價"></div></div>
+ <div class="row"><div><label>整包金額（選填）</label><input inputmode="decimal" value="${esc(it.金額)}" oninput="up(${i},'金額',this.value)"></div><div><label>備註</label><input value="${esc(it.備註)}" oninput="up(${i},'備註',this.value)"></div></div></div>`).join('');
+ $('cnt').textContent=`（${cur.項目.length}/21）`}
+function up(i,k,v){cur.項目[i][k]=v;totals()}
+function addItem(){if(cur.項目.length>=21){alert('一頁最多 21 項，請拆成兩份報價單');return}cur.項目.push({工種:'',品名:'',規格:'',數量:'',單位:'',單價:'',金額:'',備註:''});renderItems();totals()}
+function delItem(i){cur.項目.splice(i,1);if(!cur.項目.length)cur.項目.push({工種:'',品名:'',規格:'',數量:'',單位:'',單價:'',金額:'',備註:''});renderItems();totals()}
+const num=v=>(v===''||v==null||isNaN(Number(v)))?null:Number(v);
+function amt(it){const a=num(it.金額),p=num(it.單價),q=num(it.數量);if(a!=null)return a;if(p!=null)return (q==null?1:q)*p;return null}
+function calc(){let s=0;cur.項目.forEach(it=>{const a=amt(it);if(a!=null&&it.品名!=='')s+=a});const t=cur.含稅?Math.round(s*0.05):0;return{s,t,g:s+t}}
+function collect(){F.forEach(k=>cur[k]=$(k).value);cur.說明版本=$('說明版本').value;cur.附註=$('附註').value;cur.含稅=$('含稅').checked;cur.蓋章=$('蓋章').checked}
+function totals(){collect();const c=calc();$('tot').innerHTML=`小計 ${fm(c.s)}<br>營業稅 5% ${fm(c.t)}<br><b style="font-size:18px">合計 ${fm(c.g)}</b>`}
+document.addEventListener('input',e=>{if(e.target.closest('#form')&&cur)totals()});
+function quoteHtml(){
+ collect();const c=calc(),C=CL.條文[cur.說明版本];
+ const d=cur.報價日期?cur.報價日期.replace(/^(\d+)-(\d+)-(\d+)$/,(m,y,mo,da)=>`${y}年${+mo}月${+da}日`):'';
+ const n=Math.max(cur.項目.length,12);let rows='';
+ for(let i=0;i<n;i++){const it=cur.項目[i];if(!it){rows+=`<tr><td class="c">${i+1}</td><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>`;continue}
+  const a=amt(it),nm=(it.工種?it.工種+'｜':'')+it.品名,pend=(a==null&&it.品名);
+  rows+=`<tr><td class="c">${i+1}</td><td>${esc(nm)}</td><td>${esc(it.規格)}</td><td class="c">${esc(it.數量)} ${esc(it.單位)}</td><td class="r">${num(it.單價)!=null?fm(num(it.單價)):(pend?'待報價':'')}</td><td class="r">${a!=null&&it.品名?fm(a):''}</td><td>${esc(it.備註)}</td></tr>`}
+ const cl='1、'+C['第1條']+'\n'+CL.付款.replace(/^2、 ?/,'2、')+'3、經 手 人：'+esc(cur.經手人)+'\n4、報 價 日 期 ：'+d+'\n'+C['第5條起'].map((x,i)=>(i+5)+'、'+x).join('\n')+(cur.附註?'\n\n備註：'+esc(cur.附註):'');
+ return `<div class="q" xmlns="http://www.w3.org/1999/xhtml">
+ <div class="hd"><div class="co">公司：桃園市龍潭區龍華路一段39號
+統一編號：94136064
+電話：0921184689
+E-mail :knnandres@gmail.com</div><div class="tt">${esc(cur.工程案名)}
+工 程 專 案<small>&lt;本單亦視同正式合約&gt;</small></div><div class="lg"><img src="${LOGO}"/></div></div>
+ <table class="info"><tr><td>客戶名稱：${esc(cur.客戶名稱)}</td><td>地址：${esc(cur.地址)}</td></tr><tr><td>公司電話：${esc(cur.公司電話)}</td><td>統一編號：${esc(cur.統一編號)}</td></tr><tr><td>工程案名：${esc(cur.工程案名)}</td><td>工地地址：${esc(cur.工地地址)}</td></tr></table>
+ <table style="border-top:0"><tr><th style="width:36px">項次</th><th>品名</th><th style="width:130px">規格</th><th style="width:80px">數量/單位</th><th style="width:70px">單價</th><th style="width:80px">小計</th><th style="width:80px">備註</th></tr>${rows}</table>
+ <table style="border-top:0"><tr><td rowspan="3" style="vertical-align:top;font-size:10.5px;white-space:pre-line">${esc(C.備註列)}</td><td class="r" style="width:90px">小計</td><td class="r" style="width:110px">${fm(c.s)}</td></tr><tr><td class="r">營業稅5%</td><td class="r">${fm(c.t)}</td></tr><tr><td class="r"><b>合計</b></td><td class="r"><b>${fm(c.g)}</b></td></tr></table>
+ <table style="border-top:0"><tr><td style="vertical-align:top;font-size:11px;white-space:pre-line;line-height:1.5">說明：
+${esc(cl)}
+
+業務 ：${esc(cur.經手人)}                                              審核：</td><td class="sg" style="width:200px">合約簽約欄<br>本訂購單款項，客戶公司負責人應負擔連帶清償責任，並放棄先訴抗辯權</td></tr></table>
+ ${cur.蓋章?`<img class="stp" src="${STAMP}"/>`:''}</div>`}
+function fit(){const w=Math.min(innerWidth-16,794);$('pvwrap').style.transform=`scale(${w/794})`;$('pvwrap').style.height=(($('pvwrap').firstChild?.offsetHeight||1100)*w/794)+'px'}
+function preview(){$('pvwrap').innerHTML=quoteHtml();$('pv').style.display='block';setTimeout(fit,50);document.body.classList.add('pvon')}
+function closePv(){$('pv').style.display='none';document.body.classList.remove('pvon')}
+addEventListener('resize',()=>{if($('pv').style.display=='block')fit()});
+function fname(){return `報價單_${cur.工程案名||cur.客戶名稱||'未命名'}`}
+async function exportPng(){
+ const el=$('pvwrap').firstChild,h=el.offsetHeight,css=$('qcss').textContent;
+ const x=new XMLSerializer().serializeToString(el);
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="794" height="${h}"><foreignObject width="794" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${x}</div></foreignObject></svg>`;
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ await new Promise((r,j)=>{img.onload=r;img.onerror=j}).catch(()=>{alert('圖片輸出失敗，請改用「PDF / 列印」');});
+ const cv=document.createElement('canvas');cv.width=794*2;cv.height=h*2;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.scale(2,2);g.drawImage(img,0,0);
+ cv.toBlob(async b=>{if(!b){alert('圖片輸出失敗，請改用「PDF / 列印」');return}
+  const f=new File([b],fname()+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:fname()});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()},'image/png')}
+function save(msg){collect();const a=load(),i=a.findIndex(x=>x.id===cur.id);cur.更新=new Date().toLocaleString('zh-TW');if(i>=0)a[i]=cur;else a.unshift(cur);store(a);if(msg)alert('已存檔（存在這支手機）')}
+function newQ(){cur=blank();$('list').classList.add('hide');$('form').classList.remove('hide');closePv();render();scrollTo(0,0)}
+function showList(){closePv();const a=load();$('hl').innerHTML=a.length?a.map(x=>{const c=(()=>{const t=cur;cur=x;const r=calc();cur=t;return r})();return `<div class="hist"><div><b>${esc(x.工程案名||x.客戶名稱||'未命名')}</b><br><small>${esc(x.報價日期)}　合計 ${fm(c.g)}</small></div><div><button class="btn s" onclick="openQ('${x.id}')">開啟</button><button class="btn s" onclick="dupQ('${x.id}')">複製</button><button class="btn d" onclick="delQ('${x.id}')">刪</button></div></div>`}).join(''):'<p>還沒有存檔的報價單</p>';
+ $('list').classList.remove('hide');$('form').classList.add('hide')}
+function openQ(id){cur=load().find(x=>x.id===id);$('list').classList.add('hide');$('form').classList.remove('hide');render();scrollTo(0,0)}
+function dupQ(id){const x=JSON.parse(JSON.stringify(load().find(y=>y.id===id)));x.id=Date.now()+'';x.工程案名=(x.工程案名||'')+'（複製）';const a=load();a.unshift(x);store(a);showList()}
+function delQ(id){if(confirm('確定刪除這份報價單？')){store(load().filter(x=>x.id!==id));showList()}}
+$('說明版本').innerHTML=Object.keys(CL.條文).map(k=>`<option>${k}</option>`).join('');
+const sv=load();cur=sv.length?blank():blank();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<style media="print">body{background:#fff}header.app,main,#pvbar{display:none!important}#pv{position:static!important;background:#fff;padding:0;display:block!important}#pvwrap{transform:none!important;height:auto!important}@page{size:A4;margin:6mm}.q{zoom:.98}</style>
+</body></html>
