@@ -19,7 +19,7 @@ input,select,textarea{width:100%;padding:9px;border:1px solid #bbb;border-radius
 #pvbar{position:sticky;top:0;display:flex;gap:6px;flex-wrap:wrap;background:#333;padding:8px;z-index:2;margin:-8px -8px 8px}
 #pvbar button{padding:9px 12px;border:0;border-radius:6px;font-size:15px}
 #pvwrap{width:794px;transform-origin:top left;margin:0}
-.hide{display:none}
+.hide{display:none}.amt{margin:6px 0;font-size:14px;color:#1f4e79;background:#eaf2fb;border-radius:6px;padding:6px 8px}
 </style>
 <style id="qcss">
 .q{width:794px;background:#fff;color:#000;padding:22px 26px;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:12px;position:relative;line-height:1.35}
@@ -70,14 +70,30 @@ const F=['客戶名稱','公司電話','工程案名','地址','統一編號','�
 function load(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
 function store(a){localStorage.setItem(KEY,JSON.stringify(a))}
 function render(){F.forEach(k=>$(k).value=cur[k]||'');$('說明版本').value=cur.說明版本;$('附註').value=cur.附註||'';$('含稅').checked=cur.含稅;$('蓋章').checked=cur.蓋章;renderItems();totals()}
+const PRESET={"隔熱": ["牆面", "天花板", "隔間雙面牆"], "水電": ["電燈迴路", "插座新增 110V", "插座新增 220V", "全室電線更換"], "木工": ["實木門", "雙面櫃(合門)", "天花板(含批土)"], "地板": ["地板架高", "SPC地板", "SPC8mm", "SPC（林宅價）", "超耐磨", "修飾條", "地板運費", "未滿10坪施作"], "油漆": ["得利乳膠漆", "得利乳膠漆(含批土)"], "運費": ["無電梯上下樓運費"], "保護": ["保護工資", "地面保護-3層", "牆面+地面保護(電梯旁)", "電梯內層全包(除電梯門)", "樓梯保護(牆面2層+地面3層)", "門片保護"], "防水": ["滲入式封孔防水液(頂樓)", "防水基本費", "防水(陽台)"], "廚具": ["一字型歐化廚具-上櫃下櫃+檯面", "冰箱吊櫃", "櫻花牌雙口爐 SG-2820GB", "喜特麗排油煙機 JT-1331L", "喜特麗懸掛式烘碗機 JT-3680QW", "不鏽鋼大單槽 SE-3740", "水槽下改工資", "水槽伸縮龍頭", "緩衝鉸扣", "排水黑皮+防臭管罩", "舊具拆除"], "衛浴": ["衛浴翻修(整間)", "無框拉門", "浴室門", "馬桶-單體K55", "面盆浴櫃 AR6214", "阿拉斯加抽風機", "Panasonic暖風機", "面盆龍頭", "沐浴龍頭", "單桿衣架", "雙層置衣架"], "維修": ["天花板/磁磚滲水維修補平"]};
+const DEF={"隔熱|牆面": ["坪", "含60K岩棉", 4200], "隔熱|天花板": ["坪", "含60K岩棉", 4700], "隔熱|隔間雙面牆": ["坪", "含60K岩棉", 6000], "水電|電燈迴路": ["式", "同樣開關、電燈迴路,含安裝燈具", 15000], "水電|插座新增 110V": ["個", "110V*4", 1500], "水電|插座新增 220V": ["個", "220V*1", 3000], "水電|全室電線更換": ["坪", "全室電線更換含開關插座、弱電管線", 13200], "木工|實木門": ["式", "含水平鎖", 17500], "木工|雙面櫃(合門)": ["式", "", 36000], "木工|天花板(含批土)": ["坪", "矽酸鈣板/角材(含廚房、廁所/扣除後陽台)", 4200], "地板|地板架高": ["坪", "", 3100], "地板|SPC地板": ["坪", "", 3300], "地板|SPC8mm": ["坪", "含損耗", 3400], "地板|SPC（林宅價）": ["坪", "", 3200], "地板|超耐磨": ["坪", "", 3650], "地板|修飾條": ["支", "起步條*1/分隔條*2", 300], "地板|地板運費": ["式", "", 1500], "地板|未滿10坪施作": ["式", "", 2000], "油漆|得利乳膠漆": ["坪", "", 1899], "油漆|得利乳膠漆(含批土)": ["坪", "牆面+天花板", 1800], "運費|無電梯上下樓運費": ["式", "", 8000], "保護|保護工資": ["式", "", 12000], "保護|地面保護-3層": ["坪", "上層PP板、中層保護強化板、下層1分板", 2000], "保護|牆面+地面保護(電梯旁)": ["坪", "牆面3層、地面3層", 2000], "保護|電梯內層全包(除電梯門)": ["式", "牆面2層、地面3層", 20000], "保護|樓梯保護(牆面2層+地面3層)": ["坪", "", 2000], "保護|門片保護": ["片", "", 1000], "防水|滲入式封孔防水液(頂樓)": ["坪", "基本費另計 $5,000", 1500], "防水|防水基本費": ["式", "", 5000], "防水|防水(陽台)": ["式", "", 12000], "廚具|一字型歐化廚具-上櫃下櫃+檯面": ["cm", "檯面:富百特石英石/桶身、門板:進口V313防刮板/斜把手/緩衝鉸鏈/踢腳板:PVC", 242], "廚具|冰箱吊櫃": ["cm", "", 190], "廚具|櫻花牌雙口爐 SG-2820GB": ["組", "90cm(單邊防空燒)", 11450], "廚具|喜特麗排油煙機 JT-1331L": ["組", "90cm", 7000], "廚具|喜特麗懸掛式烘碗機 JT-3680QW": ["組", "80cm(臭氧抑菌,消除異味)", 8500], "廚具|不鏽鋼大單槽 SE-3740": ["只", "外徑W740*D460*H230/內徑W700*D420*H230", 10350], "廚具|水槽下改工資": ["式", "", 3300], "廚具|水槽伸縮龍頭": ["支", "", 4700], "廚具|緩衝鉸扣": ["扣", "", 2400], "廚具|排水黑皮+防臭管罩": ["組", "", 500], "廚具|舊具拆除": ["式", "含大化板/清運", 14500], "衛浴|衛浴翻修(整間)": ["坪", "地面磁磚打除、牆面打底整平、防水施工(一底二塗)、牆地磁磚鋪貼、天花板矽酸鈣;磁磚可選樣", 22000], "衛浴|無框拉門": ["式", "", 16500], "衛浴|浴室門": ["式", "", 17000], "衛浴|馬桶-單體K55": ["組", "", 8000], "衛浴|面盆浴櫃 AR6214": ["組", "W610*D480*H525", 13000], "衛浴|阿拉斯加抽風機": ["組", "直流變頻", 1800], "衛浴|Panasonic暖風機": ["組", "", 12000], "衛浴|面盆龍頭": ["組", "", 2100], "衛浴|沐浴龍頭": ["組", "", 4500], "衛浴|單桿衣架": ["組", "", 800], "衛浴|雙層置衣架": ["組", "", 1900], "維修|天花板/磁磚滲水維修補平": ["式", "含商竣壁癌", 32000]};
+const UNITS=['坪','式','個','組','支','片','只','扣','cm','間','樘','才','尺','公尺','平方公尺','座','套','天','工'];
+const opt=(list,v,ph)=>`<option value="">${ph}</option>`+list.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
 function renderItems(){
- $('items').innerHTML=cur.項目.map((it,i)=>`<div class="item"><div class="top"><b>項次 ${i+1}</b><a href="#" onclick="delItem(${i});return false" style="color:#b3261e">刪除</a></div>
- <div class="row"><div><label>工種</label><input value="${esc(it.工種)}" oninput="up(${i},'工種',this.value)" placeholder="隔熱/水電/木工"></div><div><label>品名</label><input value="${esc(it.品名)}" oninput="up(${i},'品名',this.value)"></div></div>
- <label>規格</label><input value="${esc(it.規格)}" oninput="up(${i},'規格',this.value)">
- <div class="row3"><div><label>數量</label><input inputmode="decimal" value="${esc(it.數量)}" oninput="up(${i},'數量',this.value)"></div><div><label>單位</label><input value="${esc(it.單位)}" oninput="up(${i},'單位',this.value)" placeholder="坪/式/個"></div><div><label>單價</label><input inputmode="decimal" value="${esc(it.單價)}" oninput="up(${i},'單價',this.value)" placeholder="空白=待報價"></div></div>
- <div class="row"><div><label>整包金額（選填）</label><input inputmode="decimal" value="${esc(it.金額)}" oninput="up(${i},'金額',this.value)"></div><div><label>備註</label><input value="${esc(it.備註)}" oninput="up(${i},'備註',this.value)"></div></div></div>`).join('');
- $('cnt').textContent=`（${cur.項目.length}/21）`}
-function up(i,k,v){cur.項目[i][k]=v;totals()}
+ $('items').innerHTML=cur.項目.map((it,i)=>{
+  const tr=Object.keys(PRESET),pn=PRESET[it.工種]||[];
+  const customT=it.工種&&!tr.includes(it.工種),customN=it._c||(it.品名&&!pn.includes(it.品名));
+  const un=it.單位&&!UNITS.includes(it.單位)?UNITS.concat([it.單位]):UNITS;
+  return `<div class="item"><div class="top"><b>項次 ${i+1}</b><a href="#" onclick="delItem(${i});return false" style="color:#b3261e">刪除</a></div>
+  <div class="row"><div><label>工種</label><select onchange="setTrade(${i},this.value)">${opt(tr,customT?'__o':it.工種,'請選擇')}<option value="__o"${customT?' selected':''}>其他（自訂）</option></select>${customT?`<input style="margin-top:4px" value="${esc(it.工種)}" oninput="up(${i},'工種',this.value)">`:''}</div>
+  <div><label>品名</label><select onchange="setName(${i},this.value)">${opt(pn,customN?'__c':it.品名,'請選擇')}<option value="__c"${customN?' selected':''}>自訂品名</option></select>${customN?`<input style="margin-top:4px" value="${esc(it.品名)}" oninput="up(${i},'品名',this.value)" placeholder="輸入品名">`:''}</div></div>
+  <label>規格</label><input value="${esc(it.規格)}" oninput="up(${i},'規格',this.value)">
+  <div class="row3"><div><label>數量（坪數）</label><input inputmode="decimal" value="${esc(it.數量)}" oninput="up(${i},'數量',this.value)"></div>
+  <div><label>單位</label><select onchange="setUnit(${i},this.value)">${opt(un,it.單位,'選擇')}<option value="__u">其他…</option></select></div>
+  <div><label>單價</label><input inputmode="decimal" value="${esc(it.單價)}" oninput="up(${i},'單價',this.value)" placeholder="空白=待報價"></div></div>
+  <div class="amt" id="la${i}"></div>
+  <div class="row"><div><label>整包金額（選填，有填就用它）</label><input inputmode="decimal" value="${esc(it.金額)}" oninput="up(${i},'金額',this.value)"></div><div><label>備註</label><input value="${esc(it.備註)}" oninput="up(${i},'備註',this.value)"></div></div></div>`}).join('');
+ $('cnt').textContent=`（${cur.項目.length}/21）`;cur.項目.forEach((_,i)=>lineAmt(i))}
+function lineAmt(i){const it=cur.項目[i],e=$('la'+i);if(!e)return;const a=amt(it);e.innerHTML=a!=null?`小計：${esc(it.數量||'')} ${esc(it.單位||'')} × ${num(it.單價)!=null?fm(num(it.單價)):'整包'} = <b>${fm(a)}</b>`:'小計：<b>待報價</b>'}
+function setTrade(i,v){const it=cur.項目[i];if(v==='__o'){it.工種=' ';it.品名='';it._c=true}else{it.工種=v;if(!(PRESET[v]||[]).includes(it.品名)){it.品名='';it._c=false}}renderItems();totals()}
+function setName(i,v){const it=cur.項目[i];if(v==='__c'){it._c=true;it.品名=''}else{it._c=false;it.品名=v;const d=DEF[it.工種+'|'+v];if(d){if(!it.單位)it.單位=d[0];if(!it.規格)it.規格=d[1];if(it.單價===''||it.單價==null)it.單價=String(d[2])}}renderItems();totals()}
+function setUnit(i,v){const it=cur.項目[i];if(v==='__u'){const u=prompt('輸入單位');if(u)it.單位=u}else it.單位=v;renderItems();totals()}
+function up(i,k,v){cur.項目[i][k]=v;lineAmt(i);totals()}
 function addItem(){if(cur.項目.length>=21){alert('一頁最多 21 項，請拆成兩份報價單');return}cur.項目.push({工種:'',品名:'',規格:'',數量:'',單位:'',單價:'',金額:'',備註:''});renderItems();totals()}
 function delItem(i){cur.項目.splice(i,1);if(!cur.項目.length)cur.項目.push({工種:'',品名:'',規格:'',數量:'',單位:'',單價:'',金額:'',備註:''});renderItems();totals()}
 const num=v=>(v===''||v==null||isNaN(Number(v)))?null:Number(v);
